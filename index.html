@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Ciné de Noël : Figurines & Détournements</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            sapin: '#081915',
+            sapinCard: '#0f2923',
+            sapinLight: '#173c33',
+            orNoel: '#f5c451',
+            orDoux: '#fde68a',
+            grenat: '#b91c1c',
+            grenatClair: '#ef4444',
+          },
+          keyframes: {
+            popIn: {
+              '0%': { opacity: '0', transform: 'translateY(6px) scale(0.98)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+          },
+          animation: {
+            popIn: 'popIn 0.25s ease-out forwards',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #081915;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(185, 28, 28, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(245, 196, 81, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(23, 60, 51, 0.78), #061310 78%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .holiday-garland {
+      height: 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(245, 196, 81, 0.45) 0px,
+        rgba(245, 196, 81, 0.45) 14px,
+        rgba(239, 68, 68, 0.45) 14px,
+        rgba(239, 68, 68, 0.45) 28px,
+        rgba(52, 211, 153, 0.45) 28px,
+        rgba(52, 211, 153, 0.45) 42px
+      );
+    }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 9999px;
+      background: rgba(255, 250, 240, 0.68);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translate3d(0, -12px, 0);
+      }
+      50% {
+        transform: translate3d(16px, 50vh, 0);
+      }
+      100% {
+        transform: translate3d(-12px, 105vh, 0);
+      }
+    }
+  </style>
+</head>
+<body class="text-amber-50 antialiased selection:bg-orNoel selection:text-sapin">
+  <!-- Guirlande et flocons discrets -->
+  <div class="holiday-garland w-full sticky top-0 z-40"></div>
+  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <!-- En-tête du quiz -->
+    <header class="rounded-3xl bg-sapinCard/90 backdrop-blur-md border border-orNoel/25 shadow-2xl p-4 sm:p-6 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-grenat/30 border border-grenatClair/40 text-amber-200 text-xs font-semibold uppercase tracking-wide">
+            <span>🎄 Édition Spéciale Fêtes & Cinéma</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Quiz Ciné de Noël : Figurines & Détournements
+          </h1>
+          <p class="text-sm sm:text-base text-emerald-100/80 max-w-2xl">
+            Observez chaque scène en figurines articulées revisitée pour Noël, demandez un indice si besoin, puis révélez le film et comptez vos points !
+          </p>
+        </div>
+
+        <!-- Boutons secondaires -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            id="toggleSnowBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sapin/85 hover:bg-sapinLight text-emerald-100 border border-white/10 text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            <span id="snowIcon">❄️</span>
+            <span id="snowLabel">Neige</span>
+          </button>
+
+          <button
+            id="resetGameBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-grenat/25 hover:bg-grenat/40 text-red-200 border border-red-400/30 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <span>↺</span>
+            <span>Réinitialiser ma partie</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de progression + score en direct -->
+      <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1 space-y-1.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span id="progressLabel" class="text-emerald-100/85 font-medium">Question 1 sur 11</span>
+            <span id="completedLabel" class="text-orNoel font-semibold">0 / 11 notées</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-sapin overflow-hidden border border-white/10">
+            <div
+              id="progressFill"
+              class="h-full rounded-full bg-gradient-to-r from-grenatClair via-orNoel to-amber-300 transition-all duration-300"
+              style="width: 9%;"
+            ></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 sm:pl-4">
+          <div class="px-4 py-2 rounded-2xl bg-sapin/90 border border-orNoel/30 flex items-center gap-2.5">
+            <span class="text-lg">🏆</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-200/70 font-semibold">Score</div>
+              <div id="liveScoreDisplay" class="text-base sm:text-lg font-bold text-orNoel leading-tight">0 pt</div>
+            </div>
+          </div>
+
+          <button
+            id="openSummaryBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-2xl bg-orNoel/15 hover:bg-orNoel/25 text-orNoel border border-orNoel/40 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Bilan final →
+          </button>
+        </div>
+      </div>
+
+      <!-- Grille de navigation rapide (évolue automatiquement jusqu'à 50+ films) -->
+      <div class="mt-4 pt-3 border-t border-white/5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-100/70">
+          <span class="font-semibold uppercase tracking-wider text-amber-200/85">Accès rapide aux scènes :</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sapin border border-white/20 inline-block"></span> À jouer</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/60 border border-emerald-300 inline-block"></span> Sans indice (+2)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-orNoel/60 border border-amber-200 inline-block"></span> Avec indice (+1)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-grenat/60 border border-red-300 inline-block"></span> Passée (0)</span>
+          </div>
+        </div>
+
+        <nav
+          id="questionGridNav"
+          aria-label="Navigation rapide entre les questions"
+          class="grid grid-cols-6 sm:grid-cols-11 gap-1.5 max-h-36 overflow-y-auto pr-0.5"
+        ></nav>
+      </div>
+    </header>
+
+    <!-- Notification discrète -->
+    <div id="statusToast" class="hidden mb-4 rounded-2xl px-4 py-3 text-sm font-medium border animate-popIn"></div>
+
+    <!-- Scène active du quiz -->
+    <main id="quizMainSection" class="space-y-6 animate-popIn">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Colonne gauche : Visuel de la scène -->
+        <section class="lg:col-span-7 rounded-3xl bg-sapinCard/95 border border-white/10 shadow-xl overflow-hidden">
+          <div class="px-4 py-3 bg-sapin/75 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-orNoel"></span>
+              <span id="sceneHeaderTitle" class="text-xs sm:text-sm font-semibold text-amber-100">
+                Scène #1
+              </span>
+              <!-- Badge de difficulté (Facile / Moyen / Expert) -->
+              <span
+                id="difficultyBadge"
+                class="text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border bg-emerald-500/20 text-emerald-200 border-emerald-400/45"
+              >
+                Facile
+              </span>
+            </div>
+            <span id="scenePointsBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-100 font-medium">
+              Non notée
+            </span>
+          </div>
+
+          <!-- Zone image cliquable pour zoomer -->
+          <div
+            id="imageViewport"
+            role="button"
+            tabindex="0"
+            title="Cliquer pour agrandir l'image"
+            class="relative aspect-[16/10] w-full bg-sapin flex items-center justify-center overflow-hidden cursor-zoom-in group"
+          >
+            <img
+              id="movieImageEl"
+              src=""
+              alt="Scène de film détournée façon Noël"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            />
+
+            <!-- Carte de secours si le fichier n'est pas encore placé dans images/ -->
+            <div
+              id="missingImageFallback"
+              class="hidden w-full h-full p-5 sm:p-7 flex flex-col items-center justify-center text-center bg-gradient-to-br from-sapin via-sapinCard to-sapinLight select-none"
+            >
+              <div class="w-14 h-14 rounded-2xl bg-orNoel/15 border border-orNoel/35 flex items-center justify-center text-2xl mb-3">
+                🖼️
+              </div>
+              <p class="font-display text-lg sm:text-xl font-bold text-white">
+                Image en attente dans votre dossier
+              </p>
+              <p class="text-xs sm:text-sm text-emerald-100/80 mt-1 max-w-md">
+                Enregistrez votre image générée sous le nom exact :
+              </p>
+              <code
+                id="expectedFilenameCode"
+                class="mt-2 px-3 py-1.5 rounded-xl bg-black/45 border border-orNoel/40 text-orNoel font-mono text-xs sm:text-sm break-all"
+              >
+                images/0001.webp
+              </code>
+            </div>
+
+            <div
+              id="zoomHintPill"
+              class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-sapin/85 backdrop-blur-sm border border-white/15 text-xs text-amber-100 flex items-center gap-1.5 shadow-lg"
+            >
+              <span>🔍</span>
+              <span>Agrandir</span>
+            </div>
+          </div>
+
+          <!-- Barre inférieure de la carte image : test rapide d'un fichier local -->
+          <div class="px-4 py-3 bg-sapin/60 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-emerald-100/75 truncate">
+              Fichier attendu : <strong id="footerFilePath" class="text-amber-200 font-mono">images/0001.webp</strong>
+            </span>
+
+          </div>
+        </section>
+
+        <!-- Colonne droite : Indice, Révélation et Auto-évaluation -->
+        <section class="lg:col-span-5 space-y-4">
+          <div class="rounded-3xl bg-sapinCard/95 border border-white/10 shadow-xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs uppercase tracking-wider font-semibold text-orNoel">À vous de deviner</p>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">
+                  Quel film se cache derrière cette scène ?
+                </h2>
+              </div>
+              <span
+                id="difficultyBadgeRight"
+                class="shrink-0 text-[11px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border bg-emerald-500/20 text-emerald-200 border-emerald-400/45"
+              >
+                Facile
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-100/75">
+              Observez les costumes, les accessoires et les clins d'œil de Noël avant de révéler la réponse.
+            </p>
+
+            <!-- Barre de temps (1 minute) -->
+            <div class="rounded-2xl bg-sapin/80 border border-white/10 p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-amber-100 flex items-center gap-1.5">
+                  <span>⏱️</span>
+                  <span>Chrono</span>
+                </span>
+                <div class="flex items-center gap-2">
+                  <span id="timerText" class="font-mono font-bold text-sm text-emerald-300">01:00</span>
+                  <button
+                    id="timerToggleBtn"
+                    type="button"
+                    class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-100 transition cursor-pointer"
+                  >
+                    Pause
+                  </button>
+                  <button
+                    id="timerResetBtn"
+                    type="button"
+                    title="Relancer à 1 minute"
+                    class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-100 transition cursor-pointer"
+                  >
+                    ↺
+                  </button>
+                </div>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-black/40 overflow-hidden border border-white/10">
+                <div
+                  id="timerBarFill"
+                  class="h-full rounded-full bg-emerald-400 transition-all duration-1000 linear"
+                  style="width: 100%;"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Boutons d'action progressifs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button
+                id="showHintBtn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sapinLight hover:bg-emerald-800 text-amber-200 border border-orNoel/35 text-sm font-semibold transition active:scale-[0.98] cursor-pointer"
+              >
+                <span>💡</span>
+                <span id="showHintBtnText">Afficher un indice</span>
+              </button>
+
+              <button
+                id="revealMovieBtn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-orNoel to-amber-400 hover:from-amber-300 hover:to-orNoel text-sapin text-sm font-bold shadow-lg shadow-amber-500/15 transition active:scale-[0.98] cursor-pointer"
+              >
+                <span>🎬</span>
+                <span>Révéler le film</span>
+              </button>
+            </div>
+
+            <!-- Bloc Indice -->
+            <div id="hintPanel" class="hidden rounded-2xl bg-orNoel/10 border border-orNoel/35 p-4 space-y-1 animate-popIn">
+              <div class="text-xs font-bold uppercase tracking-wider text-orNoel">🎄 Indice de Noël</div>
+              <p id="hintContentText" class="text-sm text-amber-50 leading-relaxed"></p>
+            </div>
+
+            <!-- Bloc Réponse révélée -->
+            <div id="revealPanel" class="hidden rounded-2xl bg-gradient-to-br from-grenat/35 via-sapin to-sapinLight border border-orNoel/45 p-4 sm:p-5 space-y-2 animate-popIn">
+              <div class="text-xs font-bold uppercase tracking-wider text-orNoel">✨ Réponse officielle</div>
+              <h3 id="revealedTitleText" class="font-display text-2xl font-extrabold text-white"></h3>
+              <p id="revealedExplanationText" class="text-sm text-amber-50/90 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Bloc Auto-évaluation -->
+          <div class="rounded-3xl bg-sapinCard/95 border border-white/10 shadow-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-amber-100 flex items-center gap-2">
+                <span>🎯</span>
+                <span>Notez votre manche</span>
+              </h3>
+              <span class="text-[11px] text-emerald-200/70">Sauvegarde auto</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <button
+                id="btnScoreDirect"
+                type="button"
+                class="w-full px-4 py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-100 text-sm font-semibold flex items-center justify-between transition active:scale-[0.99] cursor-pointer"
+              >
+                <span>⭐ Trouvé sans indice</span>
+                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-200 text-xs font-bold">+2 pts</span>
+              </button>
+
+              <button
+                id="btnScoreHint"
+                type="button"
+                class="w-full px-4 py-2.5 rounded-xl bg-orNoel/20 hover:bg-orNoel/35 border border-orNoel/40 text-amber-100 text-sm font-semibold flex items-center justify-between transition active:scale-[0.99] cursor-pointer"
+              >
+                <span>💡 Trouvé avec indice</span>
+                <span class="px-2 py-0.5 rounded-lg bg-orNoel/25 text-orNoel text-xs font-bold">+1 pt</span>
+              </button>
+
+              <button
+                id="btnScoreSkip"
+                type="button"
+                class="w-full px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-emerald-100/80 text-sm font-semibold flex items-center justify-between transition active:scale-[0.99] cursor-pointer"
+              >
+                <span>⏭️ Passer</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white/10 text-emerald-100/75 text-xs font-bold">0 pt</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Navigation Précédent / Suivant -->
+      <div class="rounded-2xl bg-sapinCard/85 border border-white/10 p-3.5 sm:p-4 flex items-center justify-between gap-3">
+        <button
+          id="prevBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sapin hover:bg-sapinLight border border-white/15 text-sm font-semibold text-amber-100 transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+        >
+          <span>←</span>
+          <span>Précédent</span>
+        </button>
+
+        <span class="text-xs text-emerald-100/70 hidden sm:inline">
+          Votre progression est enregistrée automatiquement sur cet appareil.
+        </span>
+
+        <button
+          id="nextBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-orNoel hover:bg-amber-300 text-sapin font-bold text-sm transition cursor-pointer"
+        >
+          <span id="nextBtnLabel">Suivant</span>
+          <span>→</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Écran de bilan final -->
+    <section id="summarySection" class="hidden rounded-3xl bg-sapinCard/95 border border-orNoel/35 shadow-2xl p-6 sm:p-8 space-y-6 animate-popIn">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orNoel/15 border border-orNoel/35 text-orNoel text-xs font-bold uppercase tracking-wider">
+          <span>🎁 Résultats du Quiz Ciné de Noël</span>
+        </div>
+        <h2 id="finalRankTitle" class="font-display text-2xl sm:text-4xl font-extrabold text-white"></h2>
+        <p id="finalRankDescription" class="text-sm sm:text-base text-emerald-100/80"></p>
+      </div>
+
+      <!-- Compteurs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="rounded-2xl bg-sapin/90 border border-orNoel/30 p-4 text-center">
+          <div class="text-xs uppercase tracking-wider text-emerald-200/70 font-semibold">Score total</div>
+          <div id="statTotalScore" class="text-2xl sm:text-3xl font-extrabold text-orNoel mt-1">0 / 22</div>
+        </div>
+        <div class="rounded-2xl bg-sapin/90 border border-emerald-400/30 p-4 text-center">
+          <div class="text-xs uppercase tracking-wider text-emerald-200/70 font-semibold">Sans indice</div>
+          <div id="statDirectCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1">0</div>
+        </div>
+        <div class="rounded-2xl bg-sapin/90 border border-amber-300/30 p-4 text-center">
+          <div class="text-xs uppercase tracking-wider text-emerald-200/70 font-semibold">Avec indice</div>
+          <div id="statHintCount" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">0</div>
+        </div>
+        <div class="rounded-2xl bg-sapin/90 border border-white/10 p-4 text-center">
+          <div class="text-xs uppercase tracking-wider text-emerald-200/70 font-semibold">Passées</div>
+          <div id="statSkippedCount" class="text-2xl sm:text-3xl font-extrabold text-red-300 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Récapitulatif de tous les films -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-orNoel">
+          Détail par scène (cliquez sur une carte pour y revenir)
+        </h3>
+        <div id="summaryRecapGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Boutons d'action finaux -->
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="copyShareBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-orNoel hover:bg-amber-300 text-sapin font-bold text-sm sm:text-base shadow-lg transition active:scale-[0.98] cursor-pointer"
+        >
+          <span>📋</span>
+          <span id="copyShareBtnText">Copier mon score pour le partager</span>
+        </button>
+
+        <button
+          id="returnToQuizBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sapinLight hover:bg-emerald-900 text-amber-100 border border-white/15 font-semibold text-sm sm:text-base transition cursor-pointer"
+        >
+          <span>← Continuer le quiz</span>
+        </button>
+
+        <button
+          id="summaryResetBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-grenat/35 hover:bg-grenat/50 text-red-100 border border-red-400/35 font-semibold text-sm sm:text-base transition cursor-pointer"
+        >
+          <span>↺ Recommencer à zéro</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modale Lightbox pour zoomer sur l'image -->
+  <div
+    id="lightboxOverlay"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Zoom sur la scène"
+  >
+    <div class="w-full max-w-4xl rounded-3xl bg-sapinCard border border-orNoel/35 overflow-hidden shadow-2xl animate-popIn">
+      <div class="px-4 py-3 bg-sapin flex items-center justify-between border-b border-white/10">
+        <span id="lightboxCaption" class="text-sm font-semibold text-amber-100">Scène agrandie</span>
+        <button
+          id="closeLightboxBtn"
+          type="button"
+          class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer"
+        >
+          Fermer (Échap)
+        </button>
+      </div>
+      <div class="aspect-[16/10] w-full bg-black flex items-center justify-center">
+        <img id="lightboxImgEl" src="" alt="Scène agrandie" class="w-full h-full object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * LISTE DES FILMS DU QUIZ (À COMPLÉTER AU FUR ET À MESURE JUSQU'À 50 FILMS)
+     * =========================================================================
+     * Valeurs acceptées pour difficulty : "Facile", "Moyen", "Expert"
+     */
+    const MOVIES = [
+      {
+        id: 1,
+        difficulty: "Facile",
+        title: "Titanic",
+        hint: "Une croisière tout compris où l'option 'glaçon géant dans le verre' n'était pas franchement demandée.",
+        eexplanation: "1997 — Un film de James Cameron, avec Leonardo DiCaprio et Kate Winslet.",
+        image: "images/0001.webp"
+      },
+      {
+        id: 2,
+        difficulty: "Facile",
+        title: "Dune",
+        hint: "Des heures de marche dans le sable pour trouver l'épice, alors qu'il suffisait d'attendre la première chute de neige pour avoir du sucre glace.",
+        eexplanation: "2021 — Un film de Denis Villeneuve, avec Timothée Chalamet et Zendaya. ou 1984 — Un film de David Lynch, avec Kyle MacLachlan et Francesca Annis.",
+        image: "images/0002.webp"
+      },
+      {
+        id: 3,
+        difficulty: "Moyen",
+        title: "Top Gun",
+        hint: "Un tournoi de beach-volley sur la banquise entre deux missions aériennes de distribution de jouets.",
+        eexplanation: "1986 — Un film de Tony Scott, avec Tom Cruise et Kelly McGillis. ou 2022 — Un film de Joseph Kosinski, avec Tom Cruise et Miles Teller.",
+        image: "images/0003.webp"
+      },
+      {
+        id: 4,
+        difficulty: "Facile",
+        title: "Le Père Noël est une ordure",
+        hint: "Une permanence téléphonique le soir du réveillon où l'on sert un gâteau à la morue maison et où le vrai cadeau, c'est d'éviter le coup de fil de Katia.",
+        eexplanation: "1982 — Un film de Jean-Marie Poiré, avec Thierry Lhermitte et Anémone.",
+        image: "images/0004.webp"
+      },
+      {
+        id: 5,
+        difficulty: "Moyen",
+        title: "Danse avec les loups",
+        hint: "Un grand classique des grands espaces… mais ici, les loups ont enfilé leurs plus beaux chaussons de Noël pour faire la chenille.",
+        eexplanation: "1990 — Un film de Kevin Costner, avec Kevin Costner et Mary McDonnell.",
+        image: "images/0005.webp"
+      },
+      {
+        id: 6,
+        difficulty: "Moyen",
+        title: "Usual Suspects",
+        hint: "Un interrogatoire musclé sur fond de guirlandes : tout le monde jure qu'il n'a pas touché aux cadeaux, mais Keyser Söze a déjà disparu dans la neige.",
+        eexplanation: "1995 — Un film de Bryan Singer, avec Kevin Spacey et Gabriel Byrne.",
+        image: "images/0006.webp"
+      },
+      {
+        id: 7,
+        difficulty: "Facile",
+        title: "Barbie",
+        hint: "Quand l'univers tout rose et ultra-peigné décide de passer Noël sous la neige… mais que même les rennes doivent respecter le dress code.",
+        eexplanation: "2023 — Un film de Greta Gerwig, avec Margot Robbie et Ryan Gosling",
+        image: "images/0007.webp"
+      },
+      {
+        id: 8,
+        difficulty: "Facile",
+        title: "Harry Potter (à l'école des sorciers)",
+        hint: "Des baguettes magiques qui font office de baguettes de chef d'orchestre pour chanter 'Vive le vent' dans un château plein de lutins sorciers.",
+        eexplanation: "L'école des sorciers fête Noël en figurines articulées entre cadeaux enchantés et pulls tricotés.",
+        image: "images/0008.webp"
+      },
+      {
+        id: 9,
+        difficulty: "Moyen",
+        title: "La Soupe aux choux",
+        hint: "Une soupe bien chaude dans le froid de l'hiver qui a un pouvoir si puissant qu'elle attire même un visiteur venu d'une autre galaxie pour le réveillon.",
+        eexplanation: "1981 — Un film de Jean Girault, avec Louis de Funès et Jean Carmet.",
+        image: "images/0009.webp"
+      },
+      {
+        id: 10,
+        difficulty: "Expert",
+        title: "Il était une fois en Amérique",
+        hint: "Quatre silhouettes en manteaux longs dans le froid… mais cette fois, au lieu de régler leurs comptes, ils guettent l'arrivée du Père Noël au coin de la rue.",
+        eexplanation: "1984 — Un film de Sergio Leone, avec Robert De Niro et James Woods.",
+        image: "images/0010.webp"
+      },
+      {
+        id: 11,
+        difficulty: "Moyen",
+        title: "Dunkerque",
+        hint: "Une immense plage transformée en opération spéciale de Noël où des dizaines de bonnets rouges attendent l'évacuation vers le traîneau",
+        eexplanation: "2017 — Un film de Christopher Nolan, avec Fionn Whitehead et Tom Hardy.",
+        image: "images/0011.webp"
+      },
+	  {
+        id: 12,
+        difficulty: "Expert",
+        title: "Vol au-dessus d'un nid de coucou",
+        hint: "Une thérapie de groupe très animée où l'on tente de faire passer des bonnets rouges en douce sous le nez de l'infirmière chef.",
+        eexplanation: "1975 — Un film de Miloš Forman, avec Jack Nicholson et Louise Fletcher.",
+        image: "images/0012.webp"
+      },
+	  {
+        id: 13,
+        difficulty: "Moyen",
+        title: "L'Amour ouf",
+        hint: "Un amour fou qui défie le temps, les coups durs et le froid du Nord… façon conte de Noël version XXL",
+        eexplanation: "2024 — Un film de Gilles Lellouche, avec François Civil et Adèle Exarchopoulos.",
+        image: "images/0013.webp"
+      },
+	  {
+        id: 14,
+        difficulty: "Moyen",
+        title: "Le Parrain",
+        hint: "Un patriarche à la voix rauque qui distribue les cadeaux avec classe, mais gare à celui qui trahit l'esprit des fêtes.",
+        eexplanation: "1972 — Un film de Francis Ford Coppola, avec Marlon Brando et Al Pacino.",
+        image: "images/0014.webp"
+      },
+	  {
+        id: 15,
+        difficulty: "Facile",
+        title: "Dirty Dancing",
+        hint: "On ne laisse pas Bébé dans un coin… surtout quand il faut la soulever à bout de bras pour accrocher l'étoile tout en haut du sapin !",
+        eexplanation: "1987 — Un film d'Emile Ardolino, avec Patrick Swayze et Jennifer Grey.",
+        image: "images/0015.webp"
+      },
+	   {
+        id: 16,
+        difficulty: "Facile",
+        title: "E.T. l'Extra-Terrestre",
+        hint: "Il veut juste 'téléphoner maison' au Pôle Nord après s'être goinfré de bonbons cachés dans les chaussettes de Noël.",
+        eexplanation: "1982 — Un film de Steven Spielberg, avec Henry Thomas et Drew Barrymore.",
+        image: "images/0016.webp"
+      },
+	   {
+        id: 17,
+        difficulty: "Expert",
+        title: "Orange mécanique",
+        hint: "Le seul film où l'on garde les yeux grands ouverts devant les guirlandes clignotantes jusqu'à ce qu'on sache 'Vive le vent' par cœur.",
+        explanation: "1971 — Un film de Stanley Kubrick, avec Malcolm McDowell et Patrick Magee.",
+        image: "images/0017.webp"
+      },
+	   {
+        id: 18,
+        difficulty: "Facile",
+        title: "Aladdin",
+        hint: "Quand tu frottes ta lampe pour demander un petit pull de Noël et qu'un grand bonhomme bleu débarque pour faire le show devant le sapin.",
+        eexplanation: "1992 — Un film de Ron Clements et John Musker, avec les voix de Scott Weinger et Robin Williams.",
+        image: "images/0018.webp"
+      },
+	  {
+        id: 19,
+        difficulty: "Moyen",
+		title: "Le seigneur des Anneaux",
+        hint: "Cette année, le Père Noël a confié à un tout petit lutin une mission capitale : livrer un bijou très précieux. Mais attention, ce cadeau ne doit surtout pas finir sous le sapin !",
+        eexplanation: "2001 — Un film de Peter Jackson, avec Elijah Wood (Frodon) et Ian McKellen (Gandalf).",
+        image: "images/0019.webp"
+      },
+	  {
+        id: 20,
+        difficulty: "Facile",
+		title: "PeterPan",
+        hint: "Cette année, le Père Noël a décidé de livrer ses cadeaux sans traîneau ni rennes ! Accompagné de trois petits lutins et d'une fée lumineuse, il survole Londres. Seul problème : un pirate au crochet bien aiguisé veut lui voler sa hotte !",
+        eexplanation: "1953 — Un film d'animation Disney réalisé par Clyde Geronimi",
+        image: "images/0020.webp"
+      },
+	  {
+        id: 21,
+        difficulty: "Moyen",
+		title: "Men in Black",
+        hint: "Cette année, deux lutins ont troqué leurs costumes verts contre des costumes noirs et des lunettes de soleil. Leur mission : empêcher des extraterrestres de gâcher Noël ! Et si vous les surprenez, un petit flash lumineux vous fera oublier jusqu'à vos cadeaux !",
+        eexplanation: "1997 — Un film de Barry Sonnenfeld, avec Will Smith (agent J) et Tommy Lee Jones (agent K).",
+        image: "images/0021.webp"
+      },
+	   {
+        id: 22,
+        difficulty: "Expert",
+		title: "Autant en emporte le vent",
+        hint: "La Mère Noël a sorti sa plus belle robe pour le réveillon. Mais entre une histoire d'amour compliquée, une demeure en flammes et un Père Noël qui préfère prendre la poudre d'escampette, cette soirée risque de finir en véritable tempête !",
+        eexplanation: "1939 — Un film de Victor Fleming, avec Vivien Leigh (Scarlett O'Hara) et Clark Gable (Rhett Butler).",
+        image: "images/0022.webp"
+      },
+	   {
+        id: 23,
+        difficulty: "Facile",
+		title: "Seul au monde",
+        hint: "Cette année, le Père Noël a décidé de prendre des vacances sur une île déserte. Pas de lutins, pas de rennes, juste un ballon pour lui tenir compagnie ! Et pour le réveillon, inutile de réserver une table : il n'y aura qu'un seul invité !",
+        eexplanation: "2000 — Un film de Robert Zemeckis, avec Tom Hanks (Chuck Noland) et Helen Hunt (Kelly Frears).",
+        image: "images/0023.webp"
+      },
+	   {
+        id: 24,
+        difficulty: "Moyen",
+		title: "Forrest Gump",
+        hint: "Cette année, le Père Noël a décidé de livrer ses cadeaux à pied ! Il court, il court, traverse tout le pays et oublie même son traîneau. Heureusement, il lui reste une boîte de chocolats pour reprendre des forces sur un banc !",
+        eexplanation: "1994 — Un film de Robert Zemeckis, avec Tom Hanks (Forrest Gump) et Robin Wright (Jenny Curran).",
+        image: "images/0024.webp"
+      },
+	   {
+        id: 25,
+        difficulty: "Expert",
+		title: "American Beauty",
+        hint: "Cette année, le Père Noël traverse une petite crise de la cinquantaine ! Il rêve d'une vie différente, tandis que des pétales de roses rouges envahissent mystérieusement sa maison. Même les lutins se demandent si le réveillon ne va pas tourner au drame !",
+        eexplanation: "1999 — Un film de Sam Mendes, avec Kevin Spacey (Lester Burnham) et Annette Bening (Carolyn Burnham).",
+		image: "images/0025.webp"
+      },
+	   {
+        id: 26,
+        difficulty: "Moyen",
+		title: "Mad Max",
+        hint: "Cette année, le Père Noël a troqué son traîneau contre un bolide survitaminé ! Dans un monde où la neige a disparu, il traverse le désert à toute vitesse, poursuivi par des motards déchaînés. Même ses rennes ont préféré prendre leur retraite !",
+        eexplanation: "1979 — Un film de George Miller, avec Mel Gibson (Max Rockatansky) et Joanne Samuel (Jessie Rockatansky).",
+		image: "images/0026.webp"
+      },
+	   {
+        id: 27,
+        difficulty: "Expert",
+		title: "Love Actually",
+        hint: "Cette année, Cupidon a remplacé les lutins du Père Noël ! À Londres, les cœurs s'emballent, les cadeaux cachent parfois des surprises et certains préfèrent déclarer leur flamme avec de grandes pancartes plutôt qu'une lettre au Père Noël !",
+        eexplanation: "2003 — Un film de Richard Curtis, avec Hugh Grant (le Premier ministre David) et Keira Knightley (Juliet).",
+		image: "images/0027.webp"
+      },
+	  {
+        id: 28,
+        difficulty: "Facile",
+		title: "Retour vers le futur",
+        hint: "Cette année, le Père Noël a remplacé son traîneau par une drôle de voiture ! À 88 miles à l'heure, il risque de livrer les cadeaux 30 ans trop tôt. Nom de Zeus ! Même les lutins ne savent plus quel jour fêter Noël !",
+        eexplanation: "1985 — Un film de Robert Zemeckis, avec Michael J. Fox (Marty McFly) et Christopher Lloyd (Doc Brown).",
+		image: "images/0028.webp"
+      },
+	  {
+        id: 29,
+        difficulty: "Expert",
+		title: "Reservoir Dogs",
+        hint: "Cette année, six lutins ont troqué leurs habits verts contre des costumes noirs et des lunettes de soleil. Leur mission : dérober les plus beaux cadeaux du Père Noël ! Mais entre Monsieur Blanc, Monsieur Rose et Monsieur Orange, un traître se cache dans l'équipe... Le réveillon risque de mal tourner !",
+        eexplanation: "1992 — Un film de Quentin Tarantino, avec Harvey Keitel (Mr. White) et Tim Roth (Mr. Orange).",
+		image: "images/0029.webp"
+      },
+	  {
+        id: 30,
+        difficulty: "Facile",
+		title: "Quatre mariages et un enterrement",
+        hint: "Cette année, le Père Noël a reçu tellement d'invitations qu'il ne sait plus où donner de la tête ! Entre cérémonies, bouquets de houx, déclarations d'amour maladroites et un lutin toujours en retard, trouver l'âme sœur devient plus compliqué que distribuer tous les cadeaux en une nuit !",
+        eexplanation: "1994 — Un film de Mike Newell, avec Hugh Grant (Charles) et Andie MacDowell (Carrie).",
+		image: "images/0030.webp"
+      },
+	  {
+        id: 31,
+        difficulty: "Moyen",
+		title: "Rencontres du troisième type",
+        hint: "Cette année, le Père Noël découvre que son traîneau n'est pas le seul engin lumineux dans le ciel ! D'étranges visiteurs arrivent pour le réveillon, communiquent avec cinq petites notes de musique et semblent préférer les soucoupes volantes aux assiettes de foie gras !",
+        eexplanation: "1977 — Un film de Steven Spielberg, avec Richard Dreyfuss (Roy Neary) et François Truffaut (Claude Lacombe).",
+		image: "images/0031.webp"
+      },
+	   {
+        id: 32,
+        difficulty: "Facile",
+		title: "Cendrillon",
+        hint: "Cette année, la Mère Noël est invitée au grand bal du réveillon ! Grâce à une fée un peu magicienne, une citrouille devient un magnifique traîneau. Mais attention, à minuit, tout disparaît... et elle risque de laisser une drôle de botte rouge dans l'escalier !",
+        eexplanation: "1950 — Un film d'animation Disney réalisé par Clyde Geronimi, Wilfred Jackson et Hamilton Luske, avec les voix originales d'Ilene Woods (Cendrillon) et William Phipps (le Prince charmant).",
+		image: "images/0032.webp"
+      },
+	   {
+        id: 33,
+        difficulty: "Expert",
+		title: "Le Fugitif",
+        hint: "Cette année, un lutin est accusé d'avoir volé tous les cadeaux du Père Noël ! Bien décidé à prouver son innocence, il prend la fuite. Mais un inspecteur acharné le poursuit partout, et même une cascade gigantesque ne suffira pas à le décourager !",
+        eexplanation: "1993 — Un film d'Andrew Davis, avec Harrison Ford (Richard Kimble) et Tommy Lee Jones (Samuel Gerard).",
+		image: "images/0033.webp"
+      },
+	  {
+        id: 34,
+        difficulty: "Facile",
+		title: "Rocky",
+        hint: "Cette année, le Père Noël a troqué son traîneau contre des gants de boxe ! Pour préparer son grand combat du réveillon, il court dans les rues enneigées, grimpe les marches d'un musée et s'entraîne en frappant des quartiers de dinde congelée. Attention, les lutins, ça va cogner !",
+        eexplanation: "1976 — Un film de John G. Avildsen, avec Sylvester Stallone (Rocky Balboa) et Talia Shire (Adrian Pennino).",
+		image: "images/0034.webp"
+      },
+	  {
+        id: 35,
+        difficulty: "Facile",
+		title: "Le Roi Lion",
+        hint: "Cette année, le Père Noël présente officiellement son héritier au royaume des rennes ! Perché sur un immense rocher, il soulève un bébé renne devant tous les animaux réunis. Mais attention, un oncle jaloux rêve de prendre sa place à la tête du traîneau royal !",
+        eexplanation: "1994 — Un film d'animation Disney réalisé par Roger Allers et Rob Minkoff, avec les voix originales de Matthew Broderick (Simba) et James Earl Jones (Mufasa).",
+		image: "images/0035.webp"
+      },
+	  {
+        id: 36,
+        difficulty: "Facile",
+		title: "Cars",
+        hint: "Cette année, le Père Noël a troqué ses rennes contre une voiture de course rouge ! Mais entre un bolide pressé de gagner, une vieille dépanneuse un peu rouillée et un village oublié sur la route 66, la livraison des cadeaux risque de prendre du retard !",
+        eexplanation: "2006 — Un film d'animation Pixar réalisé par John Lasseter, avec les voix originales d'Owen Wilson (Flash McQueen) et Paul Newman (Doc Hudson).",
+		image: "images/0036.webp"
+      },
+	   {
+        id: 37,
+        difficulty: "Moyen",
+		title: "Le Monde de Nemo",
+        hint: "Cette année, un petit renne a disparu au fond de l'océan ! Son papa part à sa recherche, accompagné d'une lutine qui oublie tout au bout de cinq minutes. Entre requins, méduses et tortues marines, la livraison des cadeaux s'annonce mouvementée !",
+        eexplanation: "2003 — Un film d'animation Pixar réalisé par Andrew Stanton et Lee Unkrich, avec les voix originales d'Albert Brooks (Marin) et Ellen DeGeneres (Dory).",
+		image: "images/0037.webp"
+      },
+	   {
+        id: 38,
+        difficulty: "Expert",
+		title: "Shining",
+        hint: "Cette année, le Père Noël a réservé un immense hôtel perdu dans la neige pour passer les fêtes en famille. Mais entre deux petites lutines jumelles dans les couloirs, un labyrinthe enneigé et une porte qu'il tente d'ouvrir à la hache, le réveillon risque de virer au cauchemar !",
+        eexplanation: "1980 — Un film de Stanley Kubrick, avec Jack Nicholson (Jack Torrance) et Shelley Duvall (Wendy Torrance).",
+		image: "images/0038.webp"
+      },
+	  {
+        id: 39,
+        difficulty: "Facile",
+		title: "La Reine des neiges",
+        hint: "Cette année, la Mère Noël a décidé de refaire toute la décoration du royaume ! D'un simple geste, elle transforme les sapins en sculptures de glace et construit un immense palais gelé. Même le Père Noël trouve qu'elle exagère avec la climatisation !",
+        eexplanation: "2013 — Un film d'animation Disney réalisé par Chris Buck et Jennifer Lee, avec les voix originales d'Idina Menzel (Elsa) et Kristen Bell (Anna).",
+		image: "images/0039.webp"
+      },
+	   {
+        id: 40,
+        difficulty: "Facile",
+		title: "La Belle et la Bête",
+		hint: "Cette année, la Mère Noël est invitée à un bal dans un château enchanté ! Son mystérieux cavalier est un énorme renne au caractère bien trempé. Entre une rose magique qui perd ses pétales et des objets qui prennent vie, il faudra beaucoup d'amour pour sauver le réveillon !",
+		eexplanation: "1991 — Un film d'animation Disney réalisé par Gary Trousdale et Kirk Wise, avec les voix originales de Paige O'Hara (Belle) et Robby Benson (la Bête).",
+		image: "images/0040.webp"
+      },
+	  {
+        id: 41,
+        difficulty: "Moyen",
+		title: "The Truman Show",
+        hint: "Cette année, le Père Noël commence à avoir des doutes... Pourquoi les lutins connaissent-ils tous ses habitudes ? Pourquoi les rennes semblent-ils suivre un scénario ? Et surtout, pourquoi le ciel de Noël possède-t-il une porte de sortie au bout d'un escalier ?",
+        eexplanation: "1998 — Un film de Peter Weir, avec Jim Carrey (Truman Burbank) et Ed Harris (Christof).",
+		image: "images/0041.webp"
+      },
+	  {
+        id: 42,
+        difficulty: "Moyen",
+		title: "Un p'tit truc en plus",
+		hint: "Cette année, deux lutins un peu filous cherchent à échapper aux gendarmes du Père Noël ! Pour passer inaperçus, ils se glissent dans une colonie de vacances pas comme les autres. Mais entre amitié, fous rires et surprises, ils vont découvrir que le plus beau cadeau de Noël n'est pas toujours celui qu'on trouve sous le sapin !",
+		eexplanation: "2024 — Un film d'Artus, avec Artus (Paulo/Sylvain) et Clovis Cornillac (La Fraise/Orpi).",
+		image: "images/0042.webp"
+      },
+	  {
+        id: 43,
+        difficulty: "Expert",
+		title: "Le Fabuleux Destin d'Amélie Poulain",
+        hint: "Cette année, la Mère Noël a décidé de semer le bonheur dans les rues de Montmartre ! Entre une crème brûlée à casser avec une petite cuillère, un nain de jardin parti faire le tour du monde et de mystérieuses photos de photomaton, elle prépare un réveillon plein de petites surprises !",
+        eexplanation: "2001 — Un film de Jean-Pierre Jeunet, avec Audrey Tautou (Amélie Poulain) et Mathieu Kassovitz (Nino Quincampoix).",
+		image: "images/0043.webp"
+      },
+	   {
+        id: 44,
+        difficulty: "Moyen",
+		title: "Jumanji",
+		hint: "Cette année, le Père Noël a reçu un étrange jeu de société pour son réveillon ! Mais à chaque lancer de dés, les invités deviennent de plus en plus encombrants : singes, lions et rhinocéros débarquent dans le salon. Même les rennes préfèrent rester dehors !",
+		eexplanation: "1995 — Un film de Joe Johnston, avec Robin Williams (Alan Parrish) et Kirsten Dunst (Judy Shepherd).",
+		image: "images/0044.webp"
+      },
+	  {
+        id: 45,
+        difficulty: "Moyen",
+		title: "La Grande Vadrouille",
+		hint: "Cette année, deux lutins complètement dépassés doivent aider des rennes anglais égarés au-dessus de Paris ! Entre un chef d'orchestre colérique, un peintre maladroit et un rendez-vous mystérieux dans un hammam, la livraison des cadeaux tourne à la catastrophe. Et surtout, n'oubliez pas : Tea for two !",
+		eexplanation: "1966 — Un film de Gérard Oury, avec Bourvil (Augustin Bouvet) et Louis de Funès (Stanislas Lefort).",
+		image: "images/0045.webp"
+      },
+	  {
+        id: 46,
+        difficulty: "Facile",
+		title: "Le Dîner de cons",
+		hint: "Cette année, le Père Noël organise un réveillon très spécial ! Chaque lutin doit inviter un personnage particulièrement original. L'un d'eux arrive avec une magnifique tour Eiffel construite en sucres d'orge. Mais entre coups de téléphone catastrophiques et quiproquos, le dîner risque de tourner au véritable cauchemar !",
+		eexplanation: "1998 — Un film de Francis Veber, avec Jacques Villeret (François Pignon) et Thierry Lhermitte (Pierre Brochant).",
+		image: "images/0046.webp"
+      },
+	   {
+        id: 47,
+        difficulty: "Facile",
+		title: "Ghost",
+		hint: "Cette année, la Mère Noël s'est découvert une passion pour la poterie ! Mais tandis qu'elle façonne un joli vase pour le réveillon, deux mains mystérieuses viennent l'aider par-derrière. Serait-ce le Père Noël devenu invisible ? En tout cas, même les fantômes ont droit à leur cadeau de Noël !",
+		eexplanation: "1990 — Un film de Jerry Zucker, avec Patrick Swayze (Sam Wheat) et Demi Moore (Molly Jensen).",
+		image: "images/0047.webp"
+      },
+	   {
+        id: 48,
+        difficulty: "Expert",
+		title: "Psychose",
+		hint: "Cette année, le Père Noël a réservé une chambre dans un petit motel isolé pour se reposer avant sa grande tournée ! Mais entre un propriétaire un peu étrange, une mère très envahissante et une douche qui tourne au cauchemar, il commence à regretter de ne pas être resté dans son chalet du pôle Nord !",
+		eexplanation: "1960 — Un film d'Alfred Hitchcock, avec Anthony Perkins (Norman Bates) et Janet Leigh (Marion Crane).",
+		image: "images/0048.webp"
+      },
+	  {
+        id: 49,
+        difficulty: "Facile",
+		title: "Les Bronzés font du ski",
+		hint: "Cette année, le Père Noël emmène ses lutins aux sports d'hiver ! Mais entre un moniteur qui insiste sur le planté de bâton, une fondue savoyarde aux ingrédients douteux et une mystérieuse liqueur de crapaud, les vacances tournent à la catastrophe. Même les rennes préfèrent rester au chalet !",
+		eexplanation: "1979 — Un film de Patrice Leconte, avec Michel Blanc (Jean-Claude Dusse) et Thierry Lhermitte (Popeye).",
+		image: "images/0049.webp"
+      },
+	  {
+        id: 50,
+        difficulty: "Facile",
+		title: "Bienvenue chez les Ch'tis",
+		hint: "Cette année, le Père Noël a décidé de muter un de ses lutins du soleil de Provence vers le Grand Nord ! Entre les tournées de cadeaux à bicyclette, les tartines de maroilles et un drôle d'accent que même les rennes ne comprennent pas, il découvre que là-haut, on pleure deux fois : quand on arrive et quand on repart !",
+		eexplanation: "2008 — Un film de Dany Boon, avec Kad Merad (Philippe Abrams) et Dany Boon (Antoine Bailleul).",
+		image: "images/0050.webp"
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * LOGIQUE DU QUIZ & SAUVEGARDE AUTOMATIQUE (NE PAS MODIFIER SAUF BESOIN)
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'quiz_cine_noel_progress_v2';
+
+    // =========================================================================
+    // CHRONO DE 1 MINUTE PAR QUESTION
+    // =========================================================================
+    const TIMER_DURATION = 60;
+    let timeLeft = TIMER_DURATION;
+    let timerInterval = null;
+    let timerPaused = false;
+
+    function updateTimerUI() {
+      const textEl = document.getElementById('timerText');
+      const barEl = document.getElementById('timerBarFill');
+      const toggleBtn = document.getElementById('timerToggleBtn');
+      if (!textEl || !barEl || !toggleBtn) return;
+
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      textEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const pct = Math.max(0, (timeLeft / TIMER_DURATION) * 100);
+      barEl.style.width = `${pct}%`;
+
+      if (timeLeft <= 10) {
+        barEl.className = 'h-full rounded-full bg-red-500 transition-all duration-1000 linear animate-pulse';
+        textEl.className = 'font-mono font-bold text-sm text-red-400 animate-pulse';
+      } else if (timeLeft <= 25) {
+        barEl.className = 'h-full rounded-full bg-amber-400 transition-all duration-1000 linear';
+        textEl.className = 'font-mono font-bold text-sm text-amber-300';
+      } else {
+        barEl.className = 'h-full rounded-full bg-emerald-400 transition-all duration-1000 linear';
+        textEl.className = 'font-mono font-bold text-sm text-emerald-300';
+      }
+
+      if (timeLeft === 0) {
+        toggleBtn.textContent = 'Fini';
+        toggleBtn.disabled = true;
+      } else {
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = timerPaused ? 'Reprendre' : 'Pause';
+      }
+    }
+
+    function stopQuestionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startQuestionTimer(resetTime = true) {
+      stopQuestionTimer();
+      if (resetTime) {
+        timeLeft = TIMER_DURATION;
+        timerPaused = false;
+      }
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        if (timeLeft > 0) {
+          timeLeft -= 1;
+          updateTimerUI();
+        } else {
+          stopQuestionTimer();
+          showToast('⏰ Temps écoulé pour cette scène !', 'warn');
+        }
+      }, 1000);
+    }
+
+    function createInitialState() {
+      return {
+        currentIndex: 0,
+        snowEnabled: true,
+        answers: {}
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return createInitialState();
+        const parsed = JSON.parse(saved);
+        const safeIndex =
+          typeof parsed.currentIndex === 'number' &&
+          parsed.currentIndex >= 0 &&
+          parsed.currentIndex < MOVIES.length
+            ? parsed.currentIndex
+            : 0;
+        return {
+          currentIndex: safeIndex,
+          snowEnabled: typeof parsed.snowEnabled === 'boolean' ? parsed.snowEnabled : true,
+          answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {}
+        };
+      } catch (err) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Sauvegarde locale indisponible :', err);
+      }
+    }
+
+    function getMovieRecord(movieId) {
+      if (!state.answers[movieId]) {
+        state.answers[movieId] = {
+          status: 'unanswered',
+          points: 0,
+          hintShown: false,
+          revealed: false
+        };
+      }
+      return state.answers[movieId];
+    }
+
+    function getDifficultyStyle(difficulty) {
+      const normalized = (difficulty || 'Moyen').trim().toLowerCase();
+      if (normalized === 'facile') {
+        return {
+          label: 'Facile',
+          classes: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+        };
+      }
+      if (normalized === 'expert') {
+        return {
+          label: 'Expert',
+          classes: 'bg-red-500/25 text-red-200 border-red-400/50'
+        };
+      }
+      return {
+        label: 'Moyen',
+        classes: 'bg-amber-400/20 text-amber-200 border-amber-300/45'
+      };
+    }
+
+    function calculateTotals() {
+      let score = 0;
+      let directCount = 0;
+      let hintCount = 0;
+      let skippedCount = 0;
+
+      MOVIES.forEach((movie) => {
+        const rec = state.answers[movie.id];
+        if (!rec) return;
+        score += rec.points || 0;
+        if (rec.status === 'direct') directCount += 1;
+        else if (rec.status === 'hint') hintCount += 1;
+        else if (rec.status === 'skipped') skippedCount += 1;
+      });
+
+      const answeredCount = directCount + hintCount + skippedCount;
+      const maxScore = MOVIES.length * 2;
+
+      return {
+        score,
+        maxScore,
+        directCount,
+        hintCount,
+        skippedCount,
+        answeredCount
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(message, variant = 'info') {
+      const el = document.getElementById('statusToast');
+      const styles = {
+        info: 'bg-sapinLight/95 border-orNoel/35 text-amber-100',
+        success: 'bg-emerald-900/90 border-emerald-400/45 text-emerald-100',
+        warn: 'bg-amber-950/90 border-amber-400/45 text-amber-100'
+      };
+      el.className = `mb-4 rounded-2xl px-4 py-3 text-sm font-medium border animate-popIn ${styles[variant] || styles.info}`;
+      el.textContent = message;
+      el.classList.remove('hidden');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    function renderNavigationAndHeader() {
+      const total = MOVIES.length;
+      const idx = state.currentIndex;
+      const totals = calculateTotals();
+
+      document.getElementById('progressLabel').textContent = `Question ${idx + 1} sur ${total}`;
+      document.getElementById('completedLabel').textContent = `${totals.answeredCount} / ${total} notées`;
+      document.getElementById('liveScoreDisplay').textContent = `${totals.score} pt${totals.score > 1 ? 's' : ''}`;
+
+      const pct = total > 0 ? Math.round(((idx + 1) / total) * 100) : 0;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const gridNav = document.getElementById('questionGridNav');
+      gridNav.innerHTML = '';
+
+      MOVIES.forEach((movie, i) => {
+        const rec = getMovieRecord(movie.id);
+        const isCurrent = i === idx;
+        const diff = getDifficultyStyle(movie.difficulty);
+
+        let colorClasses = 'bg-sapin/90 text-emerald-100/85 border-white/15 hover:border-orNoel/50';
+        if (rec.status === 'direct') {
+          colorClasses = 'bg-emerald-600/35 text-emerald-100 border-emerald-400/55';
+        } else if (rec.status === 'hint') {
+          colorClasses = 'bg-orNoel/25 text-amber-100 border-orNoel/55';
+        } else if (rec.status === 'skipped') {
+          colorClasses = 'bg-grenat/35 text-red-100 border-red-400/50';
+        }
+
+        const currentRing = isCurrent
+          ? 'ring-2 ring-orNoel border-orNoel bg-sapinLight text-white font-extrabold scale-[1.03]'
+          : 'font-semibold';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-1.5 px-1 rounded-lg border text-xs text-center transition cursor-pointer ${colorClasses} ${currentRing}`;
+        btn.textContent = `${i + 1}`;
+        btn.title = `Scène #${i + 1} (${diff.label})${rec.revealed ? ' : ' + movie.title : ''}`;
+        btn.addEventListener('click', () => {
+          document.getElementById('summarySection').classList.add('hidden');
+          document.getElementById('quizMainSection').classList.remove('hidden');
+          state.currentIndex = i;
+          saveState();
+          renderActiveQuestion();
+        });
+        gridNav.appendChild(btn);
+      });
+    }
+
+    function renderActiveQuestion() {
+      renderNavigationAndHeader();
+
+      const idx = state.currentIndex;
+      const movie = MOVIES[idx];
+      const rec = getMovieRecord(movie.id);
+      const diff = getDifficultyStyle(movie.difficulty);
+
+      document.getElementById('sceneHeaderTitle').textContent = `Scène #${idx + 1} sur ${MOVIES.length}`;
+      document.getElementById('expectedFilenameCode').textContent = movie.image;
+      document.getElementById('footerFilePath').textContent = movie.image;
+
+      // Mise à jour des badges de difficulté (carte image + colonne question)
+      const baseBadgeClasses = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border';
+      const diffLeft = document.getElementById('difficultyBadge');
+      diffLeft.textContent = diff.label;
+      diffLeft.className = `${baseBadgeClasses} ${diff.classes}`;
+
+      const diffRight = document.getElementById('difficultyBadgeRight');
+      diffRight.textContent = diff.label;
+      diffRight.className = `shrink-0 text-[11px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border ${diff.classes}`;
+
+      // Pastille de statut
+      const badgeEl = document.getElementById('scenePointsBadge');
+      if (rec.status === 'direct') {
+        badgeEl.textContent = 'Trouvé sans indice (+2 pts)';
+        badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-600/35 text-emerald-200 border border-emerald-400/40 font-semibold';
+      } else if (rec.status === 'hint') {
+        badgeEl.textContent = 'Trouvé avec indice (+1 pt)';
+        badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-orNoel/25 text-amber-200 border border-orNoel/40 font-semibold';
+      } else if (rec.status === 'skipped') {
+        badgeEl.textContent = 'Passée (0 pt)';
+        badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-grenat/35 text-red-200 border border-red-400/35 font-semibold';
+      } else {
+        badgeEl.textContent = 'Non notée';
+        badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-100 font-medium';
+      }
+
+      // Chargement de l'image
+      const imgEl = document.getElementById('movieImageEl');
+      const fallbackEl = document.getElementById('missingImageFallback');
+      const zoomPill = document.getElementById('zoomHintPill');
+
+      const activeSrc = movie.image;
+
+      imgEl.classList.remove('hidden');
+      fallbackEl.classList.add('hidden');
+      zoomPill.classList.remove('hidden');
+
+      imgEl.onload = () => {
+        imgEl.classList.remove('hidden');
+        fallbackEl.classList.add('hidden');
+        zoomPill.classList.remove('hidden');
+      };
+
+      imgEl.onerror = () => {
+        imgEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+        zoomPill.classList.add('hidden');
+      };
+
+      imgEl.decoding = 'async';
+      imgEl.src = activeSrc;
+
+      // Préchargement discret de la scène suivante et de la précédente
+      [idx + 1, idx - 1].forEach((neighborIdx) => {
+        if (neighborIdx >= 0 && neighborIdx < MOVIES.length) {
+          const preloadImg = new Image();
+          preloadImg.decoding = 'async';
+          preloadImg.src = MOVIES[neighborIdx].image;
+        }
+      });
+
+      // Indice
+      const hintPanel = document.getElementById('hintPanel');
+      const hintBtnText = document.getElementById('showHintBtnText');
+      if (rec.hintShown) {
+        hintPanel.classList.remove('hidden');
+        document.getElementById('hintContentText').textContent = movie.hint;
+        hintBtnText.textContent = 'Indice affiché';
+      } else {
+        hintPanel.classList.add('hidden');
+        hintBtnText.textContent = 'Afficher un indice';
+      }
+
+      // Révélation du film
+      const revealPanel = document.getElementById('revealPanel');
+      if (rec.revealed) {
+        revealPanel.classList.remove('hidden');
+        document.getElementById('revealedTitleText').textContent = movie.title;
+        document.getElementById('revealedExplanationText').textContent = movie.explanation;
+      } else {
+        revealPanel.classList.add('hidden');
+      }
+
+      // Boutons d'auto-évaluation
+      updateScoringButtonsHighlight(rec.status);
+
+      // Navigation Précédent / Suivant
+      document.getElementById('prevBtn').disabled = idx === 0;
+      const nextBtn = document.getElementById('nextBtn');
+      const nextLabel = document.getElementById('nextBtnLabel');
+      if (idx === MOVIES.length - 1) {
+        nextLabel.textContent = 'Voir mon bilan';
+        nextBtn.className =
+          'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-grenatClair to-grenat hover:brightness-110 text-white font-bold text-sm transition cursor-pointer';
+      } else {
+        nextLabel.textContent = 'Suivant';
+        nextBtn.className =
+          'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-orNoel hover:bg-amber-300 text-sapin font-bold text-sm transition cursor-pointer';
+      }
+
+      // Démarre le chrono si la question n'est pas encore révélée ni notée
+      if (rec.revealed || rec.status !== 'unanswered') {
+        stopQuestionTimer();
+        timerPaused = true;
+        updateTimerUI();
+      } else {
+        startQuestionTimer(true);
+      }
+    }
+
+    function updateScoringButtonsHighlight(status) {
+      const btnDirect = document.getElementById('btnScoreDirect');
+      const btnHint = document.getElementById('btnScoreHint');
+      const btnSkip = document.getElementById('btnScoreSkip');
+
+      btnDirect.classList.toggle('ring-2', status === 'direct');
+      btnDirect.classList.toggle('ring-emerald-300', status === 'direct');
+
+      btnHint.classList.toggle('ring-2', status === 'hint');
+      btnHint.classList.toggle('ring-orNoel', status === 'hint');
+
+      btnSkip.classList.toggle('ring-2', status === 'skipped');
+      btnSkip.classList.toggle('ring-red-300', status === 'skipped');
+    }
+
+    function handleRecordScore(mode) {
+      const movie = MOVIES[state.currentIndex];
+      const rec = getMovieRecord(movie.id);
+
+      rec.revealed = true;
+      if (mode === 'direct') {
+        rec.status = 'direct';
+        rec.points = 2;
+        showToast(`+2 pts enregistrés pour « ${movie.title} » !`, 'success');
+      } else if (mode === 'hint') {
+        rec.status = 'hint';
+        rec.points = 1;
+        rec.hintShown = true;
+        showToast(`+1 pt enregistré pour « ${movie.title} » !`, 'info');
+      } else {
+        rec.status = 'skipped';
+        rec.points = 0;
+        showToast(`Scène #${state.currentIndex + 1} marquée comme passée.`, 'warn');
+      }
+
+      saveState();
+      renderActiveQuestion();
+    }
+
+    function renderSummaryScreen() {
+      stopQuestionTimer();
+      const totals = calculateTotals();
+      const ratio = totals.maxScore > 0 ? totals.score / totals.maxScore : 0;
+
+      let rankTitle = 'Lutin Spectateur du Pôle Nord';
+      let rankDesc =
+        'Quelques détournements ont résisté, mais l’essentiel est d’avoir partagé un bon moment ciné autour du sapin !';
+
+      if (ratio >= 0.85) {
+        rankTitle = 'Cinéphile d’Or du Traîneau Royal';
+        rankDesc =
+          'Impressionnant ! Aucun clin d’œil de Noël ni aucune figurine articulée ne vous échappe.';
+      } else if (ratio >= 0.6) {
+        rankTitle = 'Chef Lutin du Septième Art';
+        rankDesc =
+          'Très beau score ! Vous avez l’œil aiguisé pour démasquer les films cultes sous la neige.';
+      } else if (ratio >= 0.35) {
+        rankTitle = 'Explorateur de la Hotte Cinéma';
+        rankDesc =
+          'De belles intuitions et quelques indices bien exploités : une belle performance !';
+      }
+
+      document.getElementById('finalRankTitle').textContent = rankTitle;
+      document.getElementById('finalRankDescription').textContent = rankDesc;
+      document.getElementById('statTotalScore').textContent = `${totals.score} / ${totals.maxScore}`;
+      document.getElementById('statDirectCount').textContent = totals.directCount;
+      document.getElementById('statHintCount').textContent = totals.hintCount;
+      document.getElementById('statSkippedCount').textContent = totals.skippedCount;
+
+      const recapGrid = document.getElementById('summaryRecapGrid');
+      recapGrid.innerHTML = '';
+
+      MOVIES.forEach((movie, idx) => {
+        const rec = getMovieRecord(movie.id);
+        const diff = getDifficultyStyle(movie.difficulty);
+        let pillText = 'Non notée';
+        let pillStyle = 'bg-white/10 text-emerald-100/75';
+
+        if (rec.status === 'direct') {
+          pillText = 'Sans indice (+2)';
+          pillStyle = 'bg-emerald-600/35 text-emerald-200 border border-emerald-400/40';
+        } else if (rec.status === 'hint') {
+          pillText = 'Avec indice (+1)';
+          pillStyle = 'bg-orNoel/25 text-amber-200 border border-orNoel/40';
+        } else if (rec.status === 'skipped') {
+          pillText = 'Passée (0)';
+          pillStyle = 'bg-grenat/35 text-red-200 border border-red-400/35';
+        }
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className =
+          'text-left rounded-2xl bg-sapin/85 hover:bg-sapinLight border border-white/10 p-3.5 flex items-center justify-between gap-3 transition cursor-pointer';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-orNoel">Scène #${idx + 1}</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded-full border font-bold uppercase ${diff.classes}">${diff.label}</span>
+            </div>
+            <div class="font-bold text-sm text-white truncate mt-0.5">${rec.revealed ? movie.title : 'Film non encore révélé'}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 ${pillStyle}">${pillText}</span>
+        `;
+        card.addEventListener('click', () => {
+          document.getElementById('summarySection').classList.add('hidden');
+          document.getElementById('quizMainSection').classList.remove('hidden');
+          state.currentIndex = idx;
+          saveState();
+          renderActiveQuestion();
+        });
+        recapGrid.appendChild(card);
+      });
+
+      document.getElementById('quizMainSection').classList.add('hidden');
+      document.getElementById('summarySection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyScoreToShare() {
+      const totals = calculateTotals();
+      const rank = document.getElementById('finalRankTitle').textContent;
+      const shareMessage = [
+        `🎄 Quiz Ciné de Noël : Figurines & Détournements`,
+        `🏆 Mon score : ${totals.score}/${totals.maxScore} pts — ${rank}`,
+        `⭐ Sans indice : ${totals.directCount} | 💡 Avec indice : ${totals.hintCount} | ⏭️ Passées : ${totals.skippedCount}`
+      ].join('\n');
+
+      const confirmCopied = () => {
+        const label = document.getElementById('copyShareBtnText');
+        const original = label.textContent;
+        label.textContent = 'Score copié !';
+        showToast('Score copié dans le presse-papiers ! Collez-le dans votre conversation.', 'success');
+        setTimeout(() => {
+          label.textContent = original;
+        }, 2500);
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard
+          .writeText(shareMessage)
+          .then(confirmCopied)
+          .catch(() => legacyCopy(shareMessage, confirmCopied));
+      } else {
+        legacyCopy(shareMessage, confirmCopied);
+      }
+    }
+
+    function legacyCopy(text, callback) {
+      try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+        callback();
+      } catch (err) {
+        showToast('Copie automatique bloquée sur ce navigateur.', 'warn');
+      }
+    }
+
+    function resetWholeGame() {
+      const keepSnow = state.snowEnabled;
+      state = createInitialState();
+      state.snowEnabled = keepSnow;
+      saveState();
+      document.getElementById('summarySection').classList.add('hidden');
+      document.getElementById('quizMainSection').classList.remove('hidden');
+      renderActiveQuestion();
+      showToast('Votre partie a été remise à zéro.', 'info');
+    }
+
+    function openLightboxModal() {
+      const imgEl = document.getElementById('movieImageEl');
+      if (imgEl.classList.contains('hidden') || !imgEl.src) return;
+
+      const movie = MOVIES[state.currentIndex];
+      const diff = getDifficultyStyle(movie.difficulty);
+      document.getElementById('lightboxCaption').textContent = `Scène #${state.currentIndex + 1} (${diff.label}) • Aperçu agrandi`;
+      document.getElementById('lightboxImgEl').src = imgEl.src;
+
+      const overlay = document.getElementById('lightboxOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeLightboxModal() {
+      const overlay = document.getElementById('lightboxOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function setupSnowEffect() {
+      const container = document.getElementById('snowLayer');
+      container.innerHTML = '';
+      for (let i = 0; i < 22; i += 1) {
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        const size = 3 + (i % 4) * 1.3;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${(i * 4.5) % 100}%`;
+        flake.style.opacity = `${0.25 + (i % 4) * 0.14}`;
+        flake.style.animationDuration = `${10 + (i % 6) * 2.4}s`;
+        flake.style.animationDelay = `${-(i * 1.4)}s`;
+        container.appendChild(flake);
+      }
+      applySnowState();
+    }
+
+    function applySnowState() {
+      const container = document.getElementById('snowLayer');
+      const label = document.getElementById('snowLabel');
+      const icon = document.getElementById('snowIcon');
+      if (state.snowEnabled) {
+        container.classList.remove('hidden');
+        label.textContent = 'Neige';
+        icon.textContent = '❄️';
+      } else {
+        container.classList.add('hidden');
+        label.textContent = 'Off';
+        icon.textContent = '🌨️';
+      }
+    }
+
+    function bindAllEvents() {
+      document.getElementById('showHintBtn').addEventListener('click', () => {
+        const movie = MOVIES[state.currentIndex];
+        const rec = getMovieRecord(movie.id);
+        rec.hintShown = true;
+        saveState();
+        renderActiveQuestion();
+      });
+
+      document.getElementById('revealMovieBtn').addEventListener('click', () => {
+        const movie = MOVIES[state.currentIndex];
+        const rec = getMovieRecord(movie.id);
+        rec.revealed = true;
+        saveState();
+        renderActiveQuestion();
+      });
+
+      document.getElementById('btnScoreDirect').addEventListener('click', () => handleRecordScore('direct'));
+      document.getElementById('btnScoreHint').addEventListener('click', () => handleRecordScore('hint'));
+      document.getElementById('btnScoreSkip').addEventListener('click', () => handleRecordScore('skipped'));
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex -= 1;
+          saveState();
+          renderActiveQuestion();
+        }
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        if (state.currentIndex < MOVIES.length - 1) {
+          state.currentIndex += 1;
+          saveState();
+          renderActiveQuestion();
+        } else {
+          renderSummaryScreen();
+        }
+      });
+
+      document.getElementById('openSummaryBtn').addEventListener('click', renderSummaryScreen);
+      document.getElementById('returnToQuizBtn').addEventListener('click', () => {
+        document.getElementById('summarySection').classList.add('hidden');
+        document.getElementById('quizMainSection').classList.remove('hidden');
+        renderActiveQuestion();
+      });
+
+      document.getElementById('copyShareBtn').addEventListener('click', copyScoreToShare);
+      document.getElementById('resetGameBtn').addEventListener('click', resetWholeGame);
+      document.getElementById('summaryResetBtn').addEventListener('click', resetWholeGame);
+
+      document.getElementById('toggleSnowBtn').addEventListener('click', () => {
+        state.snowEnabled = !state.snowEnabled;
+        saveState();
+        applySnowState();
+      });
+
+      document.getElementById('imageViewport').addEventListener('click', openLightboxModal);
+      document.getElementById('imageViewport').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightboxModal();
+        }
+      });
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightboxModal);
+      document.getElementById('lightboxOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxOverlay') closeLightboxModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightboxModal();
+      });
+
+      document.getElementById('timerToggleBtn').addEventListener('click', () => {
+        if (timeLeft === 0) return;
+        timerPaused = !timerPaused;
+        updateTimerUI();
+      });
+
+      document.getElementById('timerResetBtn').addEventListener('click', () => {
+        startQuestionTimer(true);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupSnowEffect();
+      bindAllEvents();
+      renderActiveQuestion();
+    });
+  </script>
+</body>
+</html>
